@@ -1,0 +1,77 @@
+name: Insurance Prediction MLOps Pipeline
+
+on:
+  workflow_dispatch:
+
+permissions:
+  content: write
+
+jobs:
+  # JOB 1: Register Dataset
+  register-dataset:
+    name: Register Dataset
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Register dataset
+        run: python model_building/register.py
+      - name: Upload registered dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: registered-data
+          path: project/data/insurance.csv
+
+  # JOB 2: Data Prep
+  data-preparation:
+    name: Data Preparation
+    needs: register-dataset
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Prepare data
+        run: python model_building/prep.py
+      - name: Upload splits
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-splits
+          path: |
+            X_train.csv
+            X_test.csv
+            y_train.csv
+            y_test.csv
+
+  # JOB 3 : Model Training
+  model-training:
+    name: Model Training
+    needs: data-preparation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Download splits
+        uses: actions/download-artifact@v4
+        with:
+          name: data-splits
+      - name: Train model
+        run: python model_building/train.py
+      - name: Commit trained model
+        run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add project/deployment/best_insurance_model_v1.joblib
+          git commit -m "Add trained model [skip ci]" || echo "No changes to commit"
+          git push
