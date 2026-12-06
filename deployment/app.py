@@ -8,7 +8,7 @@ import joblib
 model_path = os.path.join(os.path.dirname(__file__), "best_insurance_model_v1.joblib")
 model = joblib.load(model_path)
 
-st.tile("Insurance Charges Prediction")
+st.title("Insurance Charges Prediction")
 st.write("""
 This application predicts the insurance charges based on the provided features.
 Enter the required information and click on the 'Predict' button to get the prediction.
