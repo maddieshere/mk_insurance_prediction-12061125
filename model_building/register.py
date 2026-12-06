@@ -16,5 +16,5 @@ if missing:
 
 print("Dataset registered successfully")
 print(f"Rows: {df.shape[0]}, Columns: {df.shape[1]}")
-# print("Failure distribution:")
-# print(df["failure"].value_counts())
+print("Failure distribution:")
+print(df["failure"].value_counts())
